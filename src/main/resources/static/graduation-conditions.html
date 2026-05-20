@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Điều kiện xét tốt nghiệp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="/index.html" class="nav-link">Trang chủ</a>
+            </li>
+        </ul>
+    </nav>
+
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a href="/index.html" class="brand-link">
+            <i class="fas fa-graduation-cap brand-image img-circle elevation-3" style="opacity:.8"></i>
+            <span class="brand-text font-weight-light">Quan Ly Dao Tao</span>
+        </a>
+        <div class="sidebar">
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                    <li class="nav-item"><a href="/index.html" class="nav-link"><i class="nav-icon fas fa-house"></i><p>Tổng quan</p></a></li>
+                    <li class="nav-item"><a href="/students" class="nav-link"><i class="nav-icon fas fa-user-graduate"></i><p>Sinh viên</p></a></li>
+                    <li class="nav-item"><a href="/graduation-conditions" class="nav-link active"><i class="nav-icon fas fa-list-check"></i><p>Điều kiện TN</p></a></li>
+                    <li class="nav-item"><a href="/graduation-results" class="nav-link"><i class="nav-icon fas fa-award"></i><p>Kết quả TN</p></a></li>
+                    <li class="nav-item"><a href="/swagger-ui/index.html" class="nav-link"><i class="nav-icon fas fa-file-code"></i><p>Swagger</p></a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <div class="content-wrapper">
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1>Điều kiện xét tốt nghiệp</h1>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-right">
+                            <li class="breadcrumb-item"><a href="/index.html">Trang chủ</a></li>
+                            <li class="breadcrumb-item active">Điều kiện TN</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="container-fluid">
+                <div id="alert" class="alert alert-danger d-none" role="alert"></div>
+                <div id="ok" class="alert alert-success d-none" role="alert"></div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card card-primary card-outline">
+                            <div class="card-header">
+                                <h3 class="card-title">Tìm kiếm</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Khóa học</label>
+                                    <input type="text" id="qCohort" class="form-control" placeholder="VD: K22">
+                                </div>
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary btn-block" onclick="loadSearch()">
+                                        <i class="fas fa-search"></i> Tìm kiếm
+                                    </button>
+                                </div>
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-secondary btn-block" onclick="loadAll()">
+                                        <i class="fas fa-sync"></i> Tất cả
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Danh sách điều kiện tốt nghiệp</h3>
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#modalForm" onclick="openCreate()">
+                                        <i class="fas fa-plus"></i> Thêm mới
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body table-responsive p-0">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Khoa</th>
+                                        <th>Khóa</th>
+                                        <th>Số tín chỉ tối thiểu</th>
+                                        <th>GPA tối thiểu</th>
+                                        <th>Tín chỉ nợ tối đa</th>
+                                        <th>Yêu cầu Tiếng Anh</th>
+                                        <th>Yêu cầu Tin học</th>
+                                        <th>Đạo đức tốt</th>
+                                        <th>Ghi chú</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="modal fade" id="modalForm" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Thêm điều kiện tốt nghiệp</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="f_id">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Khoa <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="f_khoa" placeholder="VD: Công nghệ thông tin" maxlength="100" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Khóa học <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="f_appliedCohort" placeholder="VD: K22" maxlength="10" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Chương trình đào tạo (tùy chọn)</label>
+                            <input type="text" class="form-control" id="f_programId" placeholder="ID chương trình">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Số tín chỉ tối thiểu</label>
+                            <input type="number" class="form-control" id="f_minTotalCredits" placeholder="120">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>GPA tối thiểu</label>
+                            <input type="number" step="0.01" class="form-control" id="f_minGpa" placeholder="2.00">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Tín chỉ nợ tối đa</label>
+                            <input type="number" class="form-control" id="f_maxFailedCredits" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Yêu cầu Tiếng Anh</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="f_yeuCauTiengAnh">
+                                <label class="form-check-label" for="f_yeuCauTiengAnh">Bắt buộc</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Yêu cầu Tin học</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="f_yeuCauTinHoc">
+                                <label class="form-check-label" for="f_yeuCauTinHoc">Bắt buộc</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Đạo đức tốt</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="f_daoDucTot">
+                                <label class="form-check-label" for="f_daoDucTot">Bắt buộc</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <textarea class="form-control" id="f_note" rows="3" placeholder="Ghi chú thêm..."></textarea>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="f_isActive" checked>
+                    <label class="form-check-label" for="f_isActive">Kích hoạt</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="btnSave" onclick="saveForm()">
+                    <i class="fas fa-save"></i> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script>
+(function () {
+    var API = '/api/graduation-conditions';
+    var alertBox = document.getElementById('alert');
+    var okBox = document.getElementById('ok');
+    var tbody = document.getElementById('tbody');
+
+    function hideMsgs() {
+        alertBox.classList.add('d-none');
+        okBox.classList.add('d-none');
+    }
+    function showErr(msg) {
+        hideMsgs();
+        alertBox.textContent = msg;
+        alertBox.classList.remove('d-none');
+    }
+    function showOk(msg) {
+        hideMsgs();
+        okBox.textContent = msg;
+        okBox.classList.remove('d-none');
+    }
+
+    function esc(s) {
+        if (s == null || s === '') return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    }
+    function trunc(s, n) {
+        if (s == null) return '';
+        s = String(s);
+        return s.length > n ? esc(s.slice(0, n)) + '…' : esc(s);
+    }
+
+    function parseUuid(v) {
+        v = (v || '').trim();
+        return v === '' ? null : v;
+    }
+    function parseNum(v) {
+        if (v === '' || v == null) return null;
+        var n = Number(v);
+        return isNaN(n) ? null : n;
+    }
+
+    function buildPayload() {
+        var o = {
+            programId: parseUuid(document.getElementById('f_programId').value),
+            khoa: document.getElementById('f_khoa').value.trim() || null,
+            appliedCohort: document.getElementById('f_appliedCohort').value.trim() || null,
+            minTotalCredits: parseNum(document.getElementById('f_minTotalCredits').value),
+            minGpa: document.getElementById('f_minGpa').value === '' ? null : Number(document.getElementById('f_minGpa').value),
+            maxFailedCredits: parseNum(document.getElementById('f_maxFailedCredits').value),
+            yeuCauTiengAnh: document.getElementById('f_yeuCauTiengAnh').checked,
+            yeuCauTinHoc: document.getElementById('f_yeuCauTinHoc').checked,
+            daoDucTot: document.getElementById('f_daoDucTot').checked,
+            note: document.getElementById('f_note').value.trim() || null,
+            isActive: document.getElementById('f_isActive').checked
+        };
+        return o;
+    }
+
+    function normalizeList(data) {
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.content)) return data.content;
+        return [];
+    }
+
+    function renderRows(rows) {
+        rows = normalizeList(rows);
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Chưa có dữ liệu điều kiện tốt nghiệp</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map(function (x) {
+            return '<tr>' +
+                '<td>' + trunc(x.khoa, 15) + '</td>' +
+                '<td><span class="badge badge-info">' + esc(x.appliedCohort || 'N/A') + '</span></td>' +
+                '<td>' + (x.minTotalCredits != null ? '<strong>' + esc(x.minTotalCredits) + '</strong>' : '-') + '</td>' +
+                '<td>' + (x.minGpa != null ? '<span class="badge badge-success">' + esc(x.minGpa) + '</span>' : '-') + '</td>' +
+                '<td>' + (x.maxFailedCredits != null ? esc(x.maxFailedCredits) : '-') + '</td>' +
+                '<td>' + (x.yeuCauTiengAnh === true ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>') + '</td>' +
+                '<td>' + (x.yeuCauTinHoc === true ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>') + '</td>' +
+                '<td>' + (x.daoDucTot === true ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>') + '</td>' +
+                '<td>' + trunc(x.note, 20) + '</td>' +
+                '<td>' + (x.isActive === true ? '<span class="badge badge-success">Kích hoạt</span>' : '<span class="badge badge-secondary">Vô hiệu</span>') + '</td>' +
+                '<td>' +
+                '<button type="button" class="btn btn-sm btn-info" onclick="editRow(\'' + x.id + '\')" title="Sửa"><i class="fas fa-edit"></i></button> ' +
+                '<button type="button" class="btn btn-sm btn-danger" onclick="delRow(\'' + x.id + '\')" title="Xóa"><i class="fas fa-trash"></i></button>' +
+                '</td>' +
+                '</tr>';
+        }).join('');
+    }
+
+    function showLoading() {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>';
+    }
+
+    function hideLoading() {
+        // Loading will be hidden when renderRows is called
+    }
+
+    function fillForm(x) {
+        document.getElementById('f_id').value = x.id || '';
+        document.getElementById('f_programId').value = x.programId || '';
+        document.getElementById('f_khoa').value = x.khoa || '';
+        document.getElementById('f_appliedCohort').value = x.appliedCohort || '';
+        document.getElementById('f_minTotalCredits').value = x.minTotalCredits != null ? x.minTotalCredits : '';
+        document.getElementById('f_minGpa').value = x.minGpa != null ? x.minGpa : '';
+        document.getElementById('f_maxFailedCredits').value = x.maxFailedCredits != null ? x.maxFailedCredits : '';
+        document.getElementById('f_yeuCauTiengAnh').checked = x.yeuCauTiengAnh === true;
+        document.getElementById('f_yeuCauTinHoc').checked = x.yeuCauTinHoc === true;
+        document.getElementById('f_daoDucTot').checked = x.daoDucTot === true;
+        document.getElementById('f_note').value = x.note || '';
+        document.getElementById('f_isActive').checked = x.isActive !== false;
+    }
+
+    function fetchOne(url) {
+        return fetch(url).then(async function (r) {
+            var t = await r.text();
+            if (!r.ok) {
+                try {
+                    var err = JSON.parse(t);
+                    if (err.message) throw new Error(err.message);
+                } catch (e) {
+                    if (e.message && e.message.indexOf('HTTP') !== 0) throw e;
+                }
+                throw new Error('HTTP ' + r.status + ' — ' + (t || '').slice(0, 1200));
+            }
+            if (!t) throw new Error('Không tìm thấy dữ liệu');
+            return JSON.parse(t);
+        });
+    }
+
+    window.editRow = function (id) {
+        document.getElementById('modalTitle').textContent = 'Cập nhật điều kiện tốt nghiệp';
+        document.getElementById('btnSave').dataset.mode = 'edit';
+        fetchOne(API + '/' + encodeURIComponent(id)).then(function (x) {
+            if (!x || !x.id) {
+                showErr('Không tìm thấy điều kiện tốt nghiệp');
+                return;
+            }
+            fillForm(x);
+            $('#modalForm').modal('show');
+        }).catch(showErr);
+    };
+
+    window.openCreate = function () {
+        document.getElementById('modalTitle').textContent = 'Thêm điều kiện tốt nghiệp';
+        document.getElementById('f_id').value = '';
+        ['f_programId','f_khoa','f_appliedCohort','f_minTotalCredits','f_minGpa','f_maxFailedCredits','f_note'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('f_yeuCauTiengAnh').checked = false;
+        document.getElementById('f_yeuCauTinHoc').checked = false;
+        document.getElementById('f_daoDucTot').checked = false;
+        document.getElementById('f_isActive').checked = true;
+        document.getElementById('btnSave').dataset.mode = 'create';
+    };
+
+    window.saveForm = function () {
+        var mode = document.getElementById('btnSave').dataset.mode;
+        
+        // Validation
+        var khoa = document.getElementById('f_khoa').value.trim();
+        var appliedCohort = document.getElementById('f_appliedCohort').value.trim();
+        var minTotalCredits = document.getElementById('f_minTotalCredits').value;
+        var minGpa = document.getElementById('f_minGpa').value;
+        var maxFailedCredits = document.getElementById('f_maxFailedCredits').value;
+
+        if (!khoa) {
+            showErr('Vui lòng nhập khoa');
+            return;
+        }
+        if (!appliedCohort) {
+            showErr('Vui lòng nhập khóa học');
+            return;
+        }
+        if (!minTotalCredits || minTotalCredits < 0) {
+            showErr('Số tín chỉ tối thiểu phải là số dương');
+            return;
+        }
+        if (!minGpa || minGpa < 0 || minGpa > 4) {
+            showErr('GPA tối thiểu phải từ 0 đến 4');
+            return;
+        }
+        if (maxFailedCredits === '' || maxFailedCredits < 0) {
+            showErr('Tín chỉ nợ tối đa phải là số không âm');
+            return;
+        }
+        
+        // Confirmation for edit
+        if (mode === 'edit') {
+            if (!confirm('Bạn có chắc muốn cập nhật điều kiện này?')) {
+                return;
+            }
+        }
+        
+        var body = buildPayload();
+        var url = API;
+        var method = 'POST';
+        if (mode === 'edit') {
+            var id = document.getElementById('f_id').value.trim();
+            if (!id) { showErr('Thiếu id'); return; }
+            url = API + '/' + encodeURIComponent(id);
+            method = 'PUT';
+        }
+        
+        // Show loading
+        document.getElementById('btnSave').disabled = true;
+        document.getElementById('btnSave').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
+        
+        fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        }).then(async function (r) {
+            var t = await r.text();
+            if (!r.ok) {
+                try {
+                    var err = JSON.parse(t);
+                    if (err.message) throw new Error(err.message);
+                } catch (e) {
+                    if (e.message && e.message.indexOf('HTTP') !== 0) throw e;
+                }
+                throw new Error('HTTP ' + r.status + ' — ' + (t || '').slice(0, 1200));
+            }
+            return t ? JSON.parse(t) : null;
+        }).then(function () {
+            $('#modalForm').modal('hide');
+            showOk('Đã lưu thành công.');
+            loadAll();
+        }).catch(function (e) { showErr(e.message); }).finally(function () {
+            document.getElementById('btnSave').disabled = false;
+            document.getElementById('btnSave').innerHTML = '<i class="fas fa-save"></i> Lưu';
+        });
+    };
+
+    window.delRow = function (id) {
+        if (!confirm('Bạn có chắc muốn xóa điều kiện này?')) return;
+        fetch(API + '/' + encodeURIComponent(id), { method: 'DELETE' })
+            .then(function (r) {
+                if (!r.ok) return r.text().then(function (t) { throw new Error('HTTP ' + r.status + ' — ' + t); });
+            })
+            .then(function () { showOk('Đã xóa thành công.'); loadAll(); })
+            .catch(function (e) { showErr(e.message); });
+    };
+
+    function fetchJson(url) {
+        return fetch(url).then(async function (r) {
+            var t = await r.text();
+            if (!r.ok) {
+                try {
+                    var err = JSON.parse(t);
+                    if (err.message) throw new Error(err.message);
+                } catch (e) {
+                    if (e.message && e.message.indexOf('HTTP') !== 0) throw e;
+                }
+                throw new Error('HTTP ' + r.status + ' — ' + (t || '').slice(0, 1200));
+            }
+            return normalizeList(t ? JSON.parse(t) : []);
+        });
+    }
+
+    window.loadAll = function () {
+        hideMsgs();
+        showLoading();
+        fetchJson(API).then(renderRows).catch(showErr);
+    };
+    window.loadSearch = function () {
+        var q = document.getElementById('qCohort').value.trim();
+        if (!q) { showErr('Vui lòng nhập khóa học'); return; }
+        hideMsgs();
+        showLoading();
+        fetchJson(API + '/search?appliedCohort=' + encodeURIComponent(q)).then(renderRows).catch(showErr);
+    };
+
+    loadAll();
+})();
+</script>
+</body>
+</html>

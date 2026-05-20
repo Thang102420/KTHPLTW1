@@ -31,7 +31,12 @@ public class StudentService {
         Student old = getById(id);
         if (old == null) return null;
 
+        old.setCode(student.getCode());
         old.setFullname(student.getFullname());
+        old.setGender(student.getGender());
+        old.setAddress(student.getAddress());
+        old.setCurrent_address(student.getCurrent_address());
+        old.setStatus(student.getStatus());
 
         return repo.save(old);
     }
